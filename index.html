@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Cartão-resposta · Simulados IFPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tool a student uses every day until 12/12
+   IDEA the optical answer card of Brazilian entrance exams: salmon print, timing marks, bubbles you fill in black
+   PICTURE the card itself, 60 rows of bubbles, PT and MAT side by side, filling the screen
+   COLOUR white paper, OMR salmon-red #e0442a for print, near-black #15130f for filled marks, pale salmon #fde9e4 fields
+   TYPE Barlow Condensed (form lettering) + Barlow
+   LAYOUT one screen on a phone: slim header, two columns of 30 rows, bottom bar with counter and actions; centered card on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--paper:light-dark(#ffffff,#1d1a17);--ink:light-dark(#15130f,#f3eee9);--omr:light-dark(#e0442a,#ff7a5c);--field:light-dark(#fde9e4,#3a211b);--soft:light-dark(#8a5a50,#c9a197);--fill:light-dark(#15130f,#f3eee9);--fillink:light-dark(#ffffff,#15130f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+header{padding:10px max(14px,env(safe-area-inset-left,0px)) 8px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;border-bottom:2px solid var(--omr)}
+h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--omr)}
+h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
+.row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+label{display:block;font:600 11px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:3px}
+select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid color-mix(in srgb,var(--omr) 45%,transparent);border-radius:8px;padding:6px 8px;height:36px}
+select:focus,input:focus{outline:2px solid var(--omr);outline-offset:1px}
+.clear{font:600 13px Barlow,sans-serif;color:var(--soft);background:none;border:0;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.clear.armed{color:var(--omr);text-decoration:none;font-weight:700}
+.sheet{display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,1fr);gap:0 10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));min-height:0}
+.marks{display:grid;grid-template-rows:auto repeat(30,minmax(0,1fr))}
+.marks i{display:block;width:7px;height:4px;background:var(--ink);align-self:center;opacity:.85}
+.col{display:grid;grid-template-rows:auto repeat(30,minmax(0,1fr));min-height:0}
+.col h2{margin:0 0 4px;font:700 14px/1.1 "Barlow Condensed",sans-serif;color:var(--fillink);background:var(--omr);border-radius:5px;padding:4px 6px;display:flex;justify-content:space-between}
+.col h2 span{font-weight:600;opacity:.9}
+.q{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:0}
+.q:nth-child(even){background:color-mix(in srgb,var(--field) 55%,transparent);border-radius:4px}
+.q b{font:700 13px/1 "Barlow Condensed",sans-serif;color:var(--omr);text-align:right;padding-right:3px;font-variant-numeric:tabular-nums}
+.q button{appearance:none;border:0;background:none;padding:0;height:100%;display:grid;place-items:center;cursor:pointer;min-height:0}
+.q button span{display:grid;place-items:center;height:min(100%,26px,calc(100% - 2px));aspect-ratio:1;max-height:26px;border:1.4px solid var(--omr);border-radius:50%;font:700 11px/1 "Barlow Condensed",sans-serif;color:var(--omr);transition:background .12s,transform .12s}
+.q button[aria-pressed=true] span{background:var(--fill);border-color:var(--fill);color:var(--fillink);transform:scale(1.06)}
+.q button:focus-visible span{outline:2px solid var(--omr);outline-offset:1px}
+footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-top:2px solid var(--omr);background:var(--paper)}
+.count{font:800 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.count small{display:block;font:600 11px/1.2 Barlow,sans-serif;color:var(--soft)}
+.btn{height:44px;border-radius:10px;font:700 15px/1 Barlow,sans-serif;cursor:pointer;border:2px solid var(--omr);background:var(--paper);color:var(--omr)}
+.btn.main{background:var(--omr);color:#fff}
+.btn:active{transform:translateY(1px)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(min-width:700px){.app{border-left:1px solid var(--field);border-right:1px solid var(--field)}}
+@media(max-height:640px){header{padding-block:6px}h1{font-size:19px}select,input{height:32px}.btn{height:40px}}
+@media(prefers-reduced-motion:reduce){.q button span{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Cartão-resposta <small>IFPI 2027.1</small></h1>
+    <button class="clear" id="clear" type="button">limpar</button>
+    <div class="row">
+      <div><label for="sim">Simulado</label><select id="sim"></select></div>
+      <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
+    </div>
+  </header>
+  <main class="sheet" id="sheet" aria-label="Questões"></main>
+  <footer>
+    <div class="count"><span id="cnt">0</span>/60<small id="faltam">marcadas</small></div>
+    <button class="btn" id="img" type="button">Salvar imagem</button>
+    <button class="btn main" id="txt" type="button">Baixar respostas</button>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const SIMS = [[1,"28/11","sáb","2020.1"],[2,"29/11","dom",null],[3,"30/11","seg","2022.1"],[4,"01/12","ter",null],[5,"02/12","qua","2023.1"],[6,"03/12","qui",null],[7,"04/12","sex","2024.1"],[8,"05/12","sáb",null],[9,"06/12","dom","2025.1"],[10,"07/12","seg",null],[11,"08/12","ter","2026.1"],[12,"09/12","qua",null],[13,"10/12","qui",null],[14,"11/12","sex",null],[15,"12/12","sáb",null]];
+const L = "ABCDE", pad = n => String(n).padStart(2,"0");
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const today = (() => {const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)})();
+const qsNum = +new URLSearchParams(location.search).get("s");
+let cur = SIMS.find(s=>s[0]===qsNum) || SIMS.find(s=>s[1]===today) || SIMS.find(s=>s[0]===store.get("sim",1)) || SIMS[0];
+let ans = [];
+
+$("sim").innerHTML = SIMS.map(s=>`<option value="${s[0]}">${pad(s[0])} · ${s[2]} ${s[1]}${s[3]?" · IFPI "+s[3].slice(0,4):""}</option>`).join("");
+$("nome").value = store.get("nome","");
+$("nome").addEventListener("input", e=>store.set("nome", e.target.value.trim()));
+
+const col = (ini, titulo) => `<div class="col"><h2>${titulo}<span>${pad(ini)}–${pad(ini+29)}</span></h2>${
+  Array.from({length:30},(_,i)=>{const n=ini+i;return `<div class="q" data-n="${n}"><b>${pad(n)}</b>${[...L].map(l=>`<button type="button" data-l="${l}" aria-label="Questão ${n} letra ${l}" aria-pressed="false"><span>${l}</span></button>`).join("")}</div>`}).join("")}</div>`;
+$("sheet").innerHTML = `<div class="marks" aria-hidden="true"><i style="visibility:hidden"></i>${"<i></i>".repeat(30)}</div>` + col(1,"Português") + col(31,"Matemática");
+
+function load(){
+  ans = store.get("ans-"+cur[0], Array(60).fill(""));
+  $("sim").value = cur[0]; store.set("sim", cur[0]); paint();
+}
+function paint(){
+  document.querySelectorAll(".q").forEach(q=>{const a=ans[q.dataset.n-1];q.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===a))});
+  const c = ans.filter(Boolean).length;
+  $("cnt").textContent = c;
+  $("faltam").textContent = c===60 ? "completo" : `faltam ${60-c}`;
+}
+$("sheet").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  const n = +b.closest(".q").dataset.n;
+  ans[n-1] = ans[n-1]===b.dataset.l ? "" : b.dataset.l;
+  store.set("ans-"+cur[0], ans); paint(); disarm();
+});
+$("sim").addEventListener("change", e=>{cur = SIMS.find(s=>s[0]===+e.target.value); load()});
+
+let armed = null;
+function disarm(){clearTimeout(armed);armed=null;$("clear").classList.remove("armed");$("clear").textContent="limpar"}
+$("clear").addEventListener("click", ()=>{
+  if(!armed){$("clear").classList.add("armed");$("clear").textContent="toque de novo p/ apagar";armed=setTimeout(disarm,3000);return}
+  ans = Array(60).fill(""); store.set("ans-"+cur[0], ans); paint(); disarm(); toast("Respostas apagadas");
+});
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2600)}
+const nome = () => $("nome").value.trim() || "sem nome";
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const agora = () => {const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const base = () => `simulado-${pad(cur[0])}-${cur[1].replace("/","-")}-${slug(nome())||"aluno"}`;
+const codigo = () => `S${pad(cur[0])}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}`;
+
+function texto(){
+  const linhas = [
+    "CARTAO-RESPOSTA - SIMULADOS IFPI 2027.1",
+    `Simulado: ${pad(cur[0])}`,
+    `Data do simulado: ${cur[1]}/2026`,
+    `Aluno(a): ${nome()}`,
+    `Gerado em: ${agora()}`,
+    `Marcadas: ${ans.filter(Boolean).length} de 60`,
+    "", "LINGUA PORTUGUESA"];
+  for(let n=1;n<=60;n++){ if(n===31) linhas.push("", "MATEMATICA"); linhas.push(`${pad(n)} ${ans[n-1]||"-"}`) }
+  linhas.push("", `CODIGO: ${codigo()}`, "");
+  return linhas.join("\n");
+}
+function baixar(blob, nomeArq){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nomeArq;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+async function entregar(blob, nomeArq, rotulo){
+  const file = new File([blob], nomeArq, {type: blob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:nomeArq}); return }catch(e){ if(e.name==="AbortError") return }
+  }
+  baixar(blob, nomeArq); toast(`${rotulo} salvo: ${nomeArq}`);
+}
+function aviso(){const f=60-ans.filter(Boolean).length; if(f) toast(`Atenção: ${f} em branco`)}
+
+$("txt").addEventListener("click", ()=>{ aviso(); entregar(new Blob([texto()],{type:"text/plain"}), base()+".txt", "Arquivo") });
+
+$("img").addEventListener("click", ()=>{
+  aviso();
+  const W=1080, H=1500, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const g=c.getContext("2d"), OMR="#e0442a", INK="#15130f", FIELD="#fde9e4", F='"Barlow Condensed", Barlow, sans-serif';
+  g.fillStyle="#fff"; g.fillRect(0,0,W,H);
+  g.fillStyle=OMR; g.fillRect(0,0,W,14);
+  g.font=`800 56px ${F}`; g.fillText("Cartão-resposta · IFPI 2027.1",56,92);
+  g.fillStyle=INK; g.font=`700 38px ${F}`;
+  g.fillText(`Simulado ${pad(cur[0])} · ${cur[2]} ${cur[1]}/2026${cur[3]?" · prova "+cur[3]:""}`,56,148);
+  g.font=`600 32px Barlow, sans-serif`;
+  g.fillText(`${nome()}  ·  ${ans.filter(Boolean).length}/60 marcadas  ·  ${agora()}`,56,196);
+  const top=250, rh=36, cols=[[1,"PORTUGUÊS",56],[31,"MATEMÁTICA",566]];
+  for(const [ini,tit,x] of cols){
+    g.fillStyle=OMR; g.beginPath(); g.roundRect(x,top-40,458,34,8); g.fill();
+    g.fillStyle="#fff"; g.font=`700 24px ${F}`; g.fillText(tit,x+12,top-15);
+    for(let i=0;i<30;i++){
+      const n=ini+i, y=top+12+i*rh, a=ans[n-1];
+      if(i%2===0){g.fillStyle=FIELD;g.fillRect(x,y-4,458,rh)}
+      g.fillStyle=OMR; g.font=`700 24px ${F}`; g.textAlign="right"; g.fillText(pad(n),x+44,y+22); g.textAlign="center";
+      [...L].forEach((l,k)=>{
+        const cx=x+90+k*62, cy=y+14;
+        g.beginPath(); g.arc(cx,cy,14,0,7);
+        if(l===a){g.fillStyle=INK;g.fill();g.fillStyle="#fff"}else{g.strokeStyle=OMR;g.lineWidth=2;g.stroke();g.fillStyle=OMR}
+        g.font=`700 18px ${F}`; g.fillText(l,cx,cy+6);
+      });
+      g.textAlign="left";
+    }
+  }
+  const yb=top+12+30*rh+40;
+  g.fillStyle=INK; g.font=`600 24px Barlow, sans-serif`; g.fillText("Código das respostas (para conferência):",56,yb);
+  g.font=`700 27px ui-monospace, Menlo, monospace`;
+  g.fillText(`S${pad(cur[0])}  PT ${ans.slice(0,30).map(a=>a||"-").join("")}`,56,yb+42);
+  g.fillText(`     MT ${ans.slice(30).map(a=>a||"-").join("")}`,56,yb+80);
+  c.toBlob(b=>entregar(b, base()+".png", "Imagem"), "image/png");
+});
+
+document.fonts?.ready.then(()=>{});
+load();
+}
+</script>
+</body>
+</html>
