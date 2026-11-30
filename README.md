@@ -12,4 +12,11 @@ Página para marcar as respostas dos simulados do Exame Classificatório IFPI 20
 - No fim, **Baixar respostas** gera um `.txt` e **Salvar imagem** gera um `.png` do cartão.
   No celular abre o menu de compartilhar, para mandar direto no WhatsApp ou Telegram.
 
+## Instalar no celular
+
+É um PWA: funciona sem internet e vira um ícone na tela inicial.
+
+- **Android (Chrome):** toque em **⬇ Instalar** no topo da página (ou no menu ⋮ → Instalar app).
+- **iPhone (Safari):** Compartilhar → **Adicionar à Tela de Início**. A página mostra essa dica na primeira visita.
+
 O gabarito não fica aqui: a correção é feita à parte.

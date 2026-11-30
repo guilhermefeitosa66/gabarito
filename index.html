@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d5c74" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1a1f" media="(prefers-color-scheme: dark)">
 <title>Cartão-resposta · Simulados IFPI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gabarito IFPI">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +49,13 @@ input::placeholder{color:var(--soft);opacity:.8}
 .dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .dur small{font:600 11px/1.1 Barlow,sans-serif;color:var(--soft)}
 .dur.over{border-color:var(--warn)}.dur.over b,.dur.over small{color:var(--warn)}
+.acoes{display:flex;align-items:center;gap:10px}
+h1{white-space:nowrap}
+@media(max-width:420px){header:has(.instalar:not([hidden])) h1 small{display:none}}
+.instalar{font:700 13px/1 Barlow,sans-serif;color:var(--pri-ink);background:var(--pri);border:0;border-radius:99px;padding:7px 11px;cursor:pointer}
+.dica{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;font:500 14px/1.4 Barlow,sans-serif;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;box-shadow:0 6px 24px rgb(0 0 0/.3);max-width:540px;margin:0 auto}
+.dica[hidden]{display:none}
+.dica b{font-weight:700}.dica button{background:none;border:0;color:inherit;font:700 20px/1 Barlow,sans-serif;cursor:pointer;padding:0 2px}
 .clear{font:600 13px Barlow,sans-serif;color:var(--soft);background:none;border:0;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .clear.armed{color:var(--warn);text-decoration:none;font-weight:700}
 .sheet{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:0 max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
@@ -79,7 +93,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
 <div class="app">
   <header>
     <h1>Cartão-resposta <small>IFPI 2027.1</small></h1>
-    <button class="clear" id="clear" type="button">limpar</button>
+    <div class="acoes"><button class="instalar" id="instalar" type="button" hidden>⬇ Instalar</button><button class="clear" id="clear" type="button">limpar</button></div>
     <div class="row">
       <div><label for="sim">Simulado</label><select id="sim"></select></div>
       <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
@@ -98,6 +112,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="dica" id="dica" role="dialog" aria-label="Instalar no iPhone" hidden><div>Para instalar no iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.</div><button type="button" id="dica-x" aria-label="Fechar">×</button></div>
 <script>
 {
 const SIMS = [[1,"28/11","sáb","2020.1"],[2,"29/11","dom",null],[3,"30/11","seg","2022.1"],[4,"01/12","ter",null],[5,"02/12","qua","2023.1"],[6,"03/12","qui",null],[7,"04/12","sex","2024.1"],[8,"05/12","sáb",null],[9,"06/12","dom","2025.1"],[10,"07/12","seg",null],[11,"08/12","ter","2026.1"],[12,"09/12","qua",null],[13,"10/12","qui",null],[14,"11/12","sex",null],[15,"12/12","sáb",null]];
@@ -251,6 +266,21 @@ $("img").addEventListener("click", ()=>{
 });
 
 document.fonts?.ready.then(()=>{});
+
+// PWA: funciona offline e pode ser instalado na tela inicial.
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let pedido = null;
+addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); pedido=e; $("instalar").hidden=false });
+addEventListener("appinstalled", ()=>{ pedido=null; $("instalar").hidden=true; toast("App instalado na tela inicial") });
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+if(ios && !instalado) $("instalar").hidden=false;
+$("instalar").addEventListener("click", async ()=>{
+  if(pedido){ pedido.prompt(); const r=await pedido.userChoice.catch(()=>null); if(r?.outcome==="accepted") $("instalar").hidden=true; pedido=null; return }
+  $("dica").hidden=false;
+});
+$("dica-x").addEventListener("click", ()=>{ $("dica").hidden=true; store.set("dica-vista",1) });
+if(ios && !instalado && !store.get("dica-vista",0)) setTimeout(()=>{$("dica").hidden=false},1500);
 load();
 }
 </script>
