@@ -48,6 +48,7 @@ input::placeholder{color:var(--soft);opacity:.8}
 .dur{height:38px;display:flex;flex-direction:column;justify-content:center;border-radius:9px;padding:0 9px;background:var(--zebra);border:1.5px dashed var(--line)}
 .dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .dur small{font:600 11px/1.1 Barlow,sans-serif;color:var(--soft)}
+.dur.pausa{border-style:solid;border-color:var(--pri)}.dur.pausa small{color:var(--pri)}
 .dur.over{border-color:var(--warn)}.dur.over b,.dur.over small{color:var(--warn)}
 .acoes{display:flex;align-items:center;gap:10px}
 h1{white-space:nowrap}
@@ -101,7 +102,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
     <div class="row tempo">
       <div><div class="lbl"><label for="ini">Início</label><button class="agora" type="button" data-t="ini">agora</button></div><input id="ini" type="time"></div>
       <div><div class="lbl"><label for="fim">Término</label><button class="agora" type="button" data-t="fim">agora</button></div><input id="fim" type="time"></div>
-      <div><div class="lbl"><label>Tempo</label></div><div class="dur" id="dur"><b>–</b><small>de 4h00</small></div></div>
+      <div><div class="lbl"><label>Restante</label></div><div class="dur" id="dur" aria-live="off"><b>4:00:00</b><small>de 4h00</small></div></div>
     </div>
   </header>
   <main class="sheet" id="sheet" aria-label="Questões"></main>
@@ -161,23 +162,45 @@ $("sheet").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   const n = +b.closest(".q").dataset.n;
   ans[n-1] = ans[n-1]===b.dataset.l ? "" : b.dataset.l;
-  if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm()); toast(`Início marcado: ${tempo.ini}`) }
+  if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm(), Date.now()); toast(`Início marcado: ${tempo.ini}`) }
   store.set("ans-"+cur[0], ans); paint(); disarm();
+  const c = ans.filter(Boolean).length;
+  if(c===60 && tempo.ini && !tempo.fim){ setTempo("fim", hhmm(), Date.now(), true); toast(`Todas marcadas: tempo pausado às ${tempo.fim}`) }
+  else if(c<60 && tempo.auto){ setTempo("fim", ""); toast("Tempo voltou a correr") }
 });
 const hhmm = () => {const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
 const min = t => t ? +t.slice(0,2)*60 + +t.slice(3,5) : null;
 function duracao(){ const a=min(tempo.ini), b=min(tempo.fim); if(a==null||b==null) return null; return (b-a+1440)%1440 }
 const fmtDur = m => `${Math.floor(m/60)}h${pad(m%60)}`;
-function pintaTempo(){
-  $("ini").value = tempo.ini; $("fim").value = tempo.fim;
-  const d = duracao(), el = $("dur");
-  el.querySelector("b").textContent = d==null ? (tempo.ini ? "correndo" : "–") : fmtDur(d);
-  el.querySelector("small").textContent = d!=null && d>240 ? `passou ${fmtDur(d-240)}` : "de 4h00";
-  el.classList.toggle("over", d!=null && d>240);
+// contagem regressiva das 4h: usa o instante exato (t0/t1, em ms) quando bate com o HH:MM do campo;
+// se a pessoa digitou a hora à mão, conta a partir do HH:MM
+const PROVA = 4*3600;
+const hm = ms => {const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
+function instante(k, ms, ref){
+  if(!tempo[k]) return null;
+  if(ms && hm(ms)===tempo[k]) return ms;
+  const d=new Date(ref); d.setHours(+tempo[k].slice(0,2), +tempo[k].slice(3,5), 0, 0);
+  let v=d.getTime(); if(v>ref) v-=864e5; return v;
 }
-function setTempo(k, v){ tempo[k]=v; store.set("tempo-"+cur[0], tempo); pintaTempo() }
+const fmtSeg = s => `${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
+function pintaRelogio(){
+  const el=$("dur"), b=el.querySelector("b"), sm=el.querySelector("small");
+  const a = instante("ini", tempo.t0, Date.now());
+  if(a==null){ b.textContent=fmtSeg(PROVA); sm.textContent="de 4h00"; el.classList.remove("over","pausa"); return }
+  const fim = tempo.fim ? instante("fim", tempo.t1, a+864e5-1) : null;
+  const usado = Math.max(0, Math.floor(((fim ?? Date.now()) - a)/1000)), resta = PROVA-usado;
+  b.textContent = resta>=0 ? fmtSeg(resta) : "+"+fmtSeg(-resta);
+  sm.textContent = resta<0 ? "excedido" : fim!=null ? "pausado" : "restantes";
+  el.classList.toggle("over", resta<0); el.classList.toggle("pausa", fim!=null && resta>=0);
+}
+setInterval(()=>{ if(tempo.ini && !tempo.fim) pintaRelogio() }, 1000);
+function pintaTempo(){ $("ini").value = tempo.ini; $("fim").value = tempo.fim; pintaRelogio() }
+function setTempo(k, v, ms=null, auto=false){
+  tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto);
+  store.set("tempo-"+cur[0], tempo); pintaTempo();
+}
 ["ini","fim"].forEach(k=>$(k).addEventListener("change", e=>setTempo(k, e.target.value)));
-document.querySelectorAll(".agora").forEach(b=>b.addEventListener("click", ()=>setTempo(b.dataset.t, hhmm())));
+document.querySelectorAll(".agora").forEach(b=>b.addEventListener("click", ()=>setTempo(b.dataset.t, hhmm(), Date.now())));
 $("sim").addEventListener("change", e=>{cur = SIMS.find(s=>s[0]===+e.target.value); load()});
 
 let armed = null;
@@ -195,7 +218,7 @@ const base = () => `simulado-${pad(cur[0])}-${cur[1].replace("/","-")}-${slug(no
 const tcod = () => `${(tempo.ini||"--:--").replace(":","")}-${(tempo.fim||"--:--").replace(":","")}`;
 const codigo = () => `S${pad(cur[0])}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}|${tcod()}`;
 const tempoTxt = () => {const d=duracao();return `${tempo.ini||"--:--"} às ${tempo.fim||"--:--"}${d!=null?` (${fmtDur(d)})`:""}`};
-function fecha(){ if(tempo.ini && !tempo.fim){ setTempo("fim", hhmm()); toast(`Término marcado: ${tempo.fim}`) } }
+function fecha(){ if(tempo.ini && !tempo.fim){ setTempo("fim", hhmm(), Date.now()); toast(`Término marcado: ${tempo.fim}`) } }
 
 function texto(){
   const linhas = [
