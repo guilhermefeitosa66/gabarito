@@ -7,6 +7,7 @@ Página para marcar as respostas dos simulados do Exame Classificatório IFPI 20
 - **Início** é marcado sozinho no primeiro toque numa letra, e **Término** quando você baixa as respostas ou
   salva a imagem (se ainda estiver vazio). Os dois dá para corrigir na mão ou com o botão "agora". O campo
   **Tempo** mostra a duração e avisa quando passa das 4h da prova real.
+- Português e Matemática ficam em abas (toque na aba ou arraste para o lado), 15 questões por coluna.
 - Toque na letra para marcar; toque de novo para desmarcar. As marcações ficam salvas no aparelho.
 - No fim, **Baixar respostas** gera um `.txt` e **Salvar imagem** gera um `.png` do cartão.
   No celular abre o menu de compartilhar, para mandar direto no WhatsApp ou Telegram.

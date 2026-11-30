@@ -3,65 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a1f" media="(prefers-color-scheme: dark)">
 <title>Cartão-resposta · Simulados IFPI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a study tool a student uses every day until 12/12
-   IDEA the optical answer card of Brazilian entrance exams: salmon print, timing marks, bubbles you fill in black
-   PICTURE the card itself, 60 rows of bubbles, PT and MAT side by side, filling the screen
-   COLOUR white paper, OMR salmon-red #e0442a for print, near-black #15130f for filled marks, pale salmon #fde9e4 fields
+   IDEA the optical answer card of entrance exams, one subject per sheet, bubbles big enough for a thumb
+   PICTURE the card itself: a tab per subject, two columns of 15 rows of bubbles filling the screen
+   COLOUR white paper, petrol blue #1d5c74 for print and filled marks, pale blue #e8f2f5 fields, slate #4a5f69 labels
    TYPE Barlow Condensed (form lettering) + Barlow
-   LAYOUT one screen on a phone: slim header, two columns of 30 rows, bottom bar with counter and actions; centered card on laptop */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--paper:light-dark(#ffffff,#1d1a17);--ink:light-dark(#15130f,#f3eee9);--omr:light-dark(#e0442a,#ff7a5c);--field:light-dark(#fde9e4,#3a211b);--soft:light-dark(#8a5a50,#c9a197);--fill:light-dark(#15130f,#f3eee9);--fillink:light-dark(#ffffff,#15130f)}
+   LAYOUT one screen on a phone: header (simulado, nome, horários), tabs PT | MAT, 2×15 rows, bottom bar with counter and actions */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1a1f);--paper:light-dark(#ffffff,#15232a);--ink:light-dark(#142128,#e6f0f3);
+  --pri:light-dark(#1d5c74,#7cc8de);--pri-ink:light-dark(#ffffff,#0f1a1f);--field:light-dark(#e8f2f5,#1c313a);
+  --line:light-dark(#b9d3dc,#2e4a55);--soft:light-dark(#4a5f69,#a3bcc5);--zebra:light-dark(#f3f8fa,#132229);--warn:light-dark(#c2410c,#fb923c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
-header{padding:10px max(14px,env(safe-area-inset-left,0px)) 8px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;border-bottom:2px solid var(--omr)}
-h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--omr)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);background:var(--paper)}
+header{padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;display:grid;grid-template-columns:1fr auto;gap:7px 10px;align-items:center}
+h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--pri)}
 h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
 .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
 .row.tempo{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
-.lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}.lbl label{margin:0}
-.agora{font:700 11px/1 Barlow,sans-serif;color:var(--omr);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+label{display:block;font:600 12px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:4px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lbl label{margin:0}
+.agora{font:700 12px/1 Barlow,sans-serif;color:var(--pri);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;height:38px}
 input[type=time]{font-variant-numeric:tabular-nums;padding-block:4px}
-.dur{height:36px;display:flex;flex-direction:column;justify-content:center;border-radius:8px;padding:0 8px;background:color-mix(in srgb,var(--field) 55%,transparent)}
+select:focus,input:focus{outline:2px solid var(--pri);outline-offset:1px}
+input::placeholder{color:var(--soft);opacity:.8}
+.dur{height:38px;display:flex;flex-direction:column;justify-content:center;border-radius:9px;padding:0 9px;background:var(--zebra);border:1.5px dashed var(--line)}
 .dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.dur small{font:600 10px/1.1 Barlow,sans-serif;color:var(--soft)}
-.dur.over b,.dur.over small{color:var(--omr)}
-label{display:block;font:600 11px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:3px}
-select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid color-mix(in srgb,var(--omr) 45%,transparent);border-radius:8px;padding:6px 8px;height:36px}
-select:focus,input:focus{outline:2px solid var(--omr);outline-offset:1px}
+.dur small{font:600 11px/1.1 Barlow,sans-serif;color:var(--soft)}
+.dur.over{border-color:var(--warn)}.dur.over b,.dur.over small{color:var(--warn)}
 .clear{font:600 13px Barlow,sans-serif;color:var(--soft);background:none;border:0;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.clear.armed{color:var(--omr);text-decoration:none;font-weight:700}
-.sheet{display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,1fr);gap:0 10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));min-height:0}
-.marks{display:grid;grid-template-rows:auto repeat(30,minmax(0,1fr))}
-.marks i{display:block;width:7px;height:4px;background:var(--ink);align-self:center;opacity:.85}
-.col{display:grid;grid-template-rows:auto repeat(30,minmax(0,1fr));min-height:0}
-.col h2{margin:0 0 4px;font:700 14px/1.1 "Barlow Condensed",sans-serif;color:var(--fillink);background:var(--omr);border-radius:5px;padding:4px 6px;display:flex;justify-content:space-between}
-.col h2 span{font-weight:600;opacity:.9}
-.q{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:0}
-.q:nth-child(even){background:color-mix(in srgb,var(--field) 55%,transparent);border-radius:4px}
-.q b{font:700 13px/1 "Barlow Condensed",sans-serif;color:var(--omr);text-align:right;padding-right:3px;font-variant-numeric:tabular-nums}
+.clear.armed{color:var(--warn);text-decoration:none;font-weight:700}
+.sheet{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:0 max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--field);border-radius:12px;margin-bottom:8px}
+.tabs button{appearance:none;border:0;border-radius:9px;height:42px;background:none;color:var(--soft);font:700 17px/1 "Barlow Condensed",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button span{font:700 13px/1 Barlow,sans-serif;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--pri-ink);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.tabs button[aria-selected=true] span{background:color-mix(in srgb,var(--pri-ink) 22%,transparent);color:var(--pri-ink)}
+.tabs button.full span::after{content:" ✓"}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;min-height:0;container-type:size;--bh:min(calc(100cqh / 15 - 5px),40px);--bw:min(calc((50cqw - 5px - 24px) / 5 - 2px),44px)}
+.panel[hidden]{display:none}
+.col{display:grid;grid-template-rows:repeat(15,minmax(0,1fr));min-height:0}
+.q{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));align-items:center;min-height:0;border-radius:8px}
+.q:nth-child(even){background:var(--zebra)}
+.q b{font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--soft);text-align:right;padding-right:5px;font-variant-numeric:tabular-nums}
+.q.ok b{color:var(--pri)}
 .q button{appearance:none;border:0;background:none;padding:0;height:100%;display:grid;place-items:center;cursor:pointer;min-height:0}
-.q button span{display:grid;place-items:center;height:min(100%,26px,calc(100% - 2px));aspect-ratio:1;max-height:26px;border:1.4px solid var(--omr);border-radius:50%;font:700 11px/1 "Barlow Condensed",sans-serif;color:var(--omr);transition:background .12s,transform .12s}
-.q button[aria-pressed=true] span{background:var(--fill);border-color:var(--fill);color:var(--fillink);transform:scale(1.06)}
-.q button:focus-visible span{outline:2px solid var(--omr);outline-offset:1px}
-footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-top:2px solid var(--omr);background:var(--paper)}
+.q button span{display:grid;place-items:center;width:min(var(--bw),calc(var(--bh) * 1.4));height:min(var(--bh),var(--bw));border:2px solid var(--pri);border-radius:999px;font:700 calc(min(var(--bh),var(--bw)) * .5)/1 "Barlow Condensed",sans-serif;color:var(--pri);background:var(--paper);transition:background .12s,transform .12s}
+.q button[aria-pressed=true] span{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);transform:scale(1.06)}
+.q button:focus-visible span{outline:2px solid var(--ink);outline-offset:2px}
+footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:9px max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);background:var(--paper)}
 .count{font:800 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.count small{display:block;font:600 11px/1.2 Barlow,sans-serif;color:var(--soft)}
-.btn{height:44px;border-radius:10px;font:700 15px/1 Barlow,sans-serif;cursor:pointer;border:2px solid var(--omr);background:var(--paper);color:var(--omr)}
-.btn.main{background:var(--omr);color:#fff}
+.count small{display:block;font:600 12px/1.2 Barlow,sans-serif;color:var(--soft)}
+.btn{height:46px;border-radius:11px;font:700 15px/1 Barlow,sans-serif;cursor:pointer;border:2px solid var(--pri);background:var(--paper);color:var(--pri)}
+.btn.main{background:var(--pri);color:var(--pri-ink)}
 .btn:active{transform:translateY(1px)}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-@media(min-width:700px){.app{border-left:1px solid var(--field);border-right:1px solid var(--field)}}
-@media(max-height:640px){header{padding-block:6px}h1{font-size:19px}select,input{height:32px}.dur{height:32px}.btn{height:40px}}
+@media(min-width:700px){body{background:var(--zebra)}.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-height:700px){header{padding-block:6px;gap:5px 10px}h1{font-size:19px}.row:not(.tempo) label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lbl{margin-bottom:2px}select,input,.dur{height:34px}.tabs{margin-bottom:5px;padding:3px}.tabs button{height:34px}.btn{height:40px}footer{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.q button span{transition:none}}
 </style>
 </head>
@@ -104,9 +114,21 @@ $("sim").innerHTML = SIMS.map(s=>`<option value="${s[0]}">${pad(s[0])} · ${s[2]
 $("nome").value = store.get("nome","");
 $("nome").addEventListener("input", e=>store.set("nome", e.target.value.trim()));
 
-const col = (ini, titulo) => `<div class="col"><h2>${titulo}<span>${pad(ini)}–${pad(ini+29)}</span></h2>${
-  Array.from({length:30},(_,i)=>{const n=ini+i;return `<div class="q" data-n="${n}"><b>${pad(n)}</b>${[...L].map(l=>`<button type="button" data-l="${l}" aria-label="Questão ${n} letra ${l}" aria-pressed="false"><span>${l}</span></button>`).join("")}</div>`}).join("")}</div>`;
-$("sheet").innerHTML = `<div class="marks" aria-hidden="true"><i style="visibility:hidden"></i>${"<i></i>".repeat(30)}</div>` + col(1,"Português") + col(31,"Matemática");
+const col = ini => `<div class="col">${
+  Array.from({length:15},(_,i)=>{const n=ini+i;return `<div class="q" data-n="${n}"><b>${pad(n)}</b>${[...L].map(l=>`<button type="button" data-l="${l}" aria-label="Questão ${n} letra ${l}" aria-pressed="false"><span>${l}</span></button>`).join("")}</div>`}).join("")}</div>`;
+$("sheet").innerHTML = `<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t-pt" aria-controls="p-pt">Português <span id="c-pt">0/30</span></button>
+  <button type="button" role="tab" id="t-mt" aria-controls="p-mt">Matemática <span id="c-mt">0/30</span></button></div>
+  <div class="panel" role="tabpanel" id="p-pt" aria-labelledby="t-pt">${col(1)+col(16)}</div>
+  <div class="panel" role="tabpanel" id="p-mt" aria-labelledby="t-mt">${col(31)+col(46)}</div>`;
+let aba = store.get("aba","pt");
+function mostra(k){ aba=k; store.set("aba",k); ["pt","mt"].forEach(x=>{ $("t-"+x).setAttribute("aria-selected", x===k); $("p-"+x).hidden = x!==k }) }
+["pt","mt"].forEach(k=>$("t-"+k).addEventListener("click", ()=>mostra(k)));
+{ let x0=null, y0=0;
+  $("sheet").addEventListener("touchstart", e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY }, {passive:true});
+  $("sheet").addEventListener("touchend", e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)>70 && Math.abs(dx)>2*Math.abs(dy)) mostra(dx<0?"mt":"pt") }, {passive:true}); }
+mostra(aba);
 
 function load(){
   ans = store.get("ans-"+cur[0], Array(60).fill(""));
@@ -114,7 +136,8 @@ function load(){
   $("sim").value = cur[0]; store.set("sim", cur[0]); paint();
 }
 function paint(){
-  document.querySelectorAll(".q").forEach(q=>{const a=ans[q.dataset.n-1];q.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===a))});
+  document.querySelectorAll(".q").forEach(q=>{const a=ans[q.dataset.n-1];q.classList.toggle("ok",!!a);q.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===a))});
+  [["pt",0],["mt",30]].forEach(([k,i])=>{const c=ans.slice(i,i+30).filter(Boolean).length;$("c-"+k).textContent=`${c}/30`;$("t-"+k).classList.toggle("full",c===30)});
   const c = ans.filter(Boolean).length;
   $("cnt").textContent = c;
   $("faltam").textContent = c===60 ? "completo" : `faltam ${60-c}`;
@@ -193,7 +216,7 @@ $("txt").addEventListener("click", ()=>{ fecha(); aviso(); entregar(new Blob([te
 $("img").addEventListener("click", ()=>{
   fecha(); aviso();
   const W=1080, H=1560, c=document.createElement("canvas"); c.width=W; c.height=H;
-  const g=c.getContext("2d"), OMR="#e0442a", INK="#15130f", FIELD="#fde9e4", F='"Barlow Condensed", Barlow, sans-serif';
+  const g=c.getContext("2d"), OMR="#1d5c74", INK="#142128", FIELD="#e8f2f5", F='"Barlow Condensed", Barlow, sans-serif';
   g.fillStyle="#fff"; g.fillRect(0,0,W,H);
   g.fillStyle=OMR; g.fillRect(0,0,W,14);
   g.font=`800 56px ${F}`; g.fillText("Cartão-resposta · IFPI 2027.1",56,92);
@@ -212,7 +235,7 @@ $("img").addEventListener("click", ()=>{
       [...L].forEach((l,k)=>{
         const cx=x+90+k*62, cy=y+14;
         g.beginPath(); g.arc(cx,cy,14,0,7);
-        if(l===a){g.fillStyle=INK;g.fill();g.fillStyle="#fff"}else{g.strokeStyle=OMR;g.lineWidth=2;g.stroke();g.fillStyle=OMR}
+        if(l===a){g.fillStyle=OMR;g.fill();g.fillStyle="#fff"}else{g.strokeStyle=OMR;g.lineWidth=2;g.stroke();g.fillStyle=OMR}
         g.font=`700 18px ${F}`; g.fillText(l,cx,cy+6);
       });
       g.textAlign="left";
