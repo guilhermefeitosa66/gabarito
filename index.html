@@ -37,6 +37,8 @@ header{padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;display:grid;gr
 h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--pri)}
 h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
 .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+#sim{font:600 17px/1.2 "Barlow Condensed",Barlow,sans-serif;padding-inline:8px 2px;letter-spacing:-.01em}
+.row:not(.tempo){grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 .row.tempo{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
 label{display:block;font:600 12px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:4px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lbl label{margin:0}
