@@ -26,6 +26,14 @@ header{padding:10px max(14px,env(safe-area-inset-left,0px)) 8px;display:grid;gri
 h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--omr)}
 h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
 .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.row.tempo{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}.lbl label{margin:0}
+.agora{font:700 11px/1 Barlow,sans-serif;color:var(--omr);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+input[type=time]{font-variant-numeric:tabular-nums;padding-block:4px}
+.dur{height:36px;display:flex;flex-direction:column;justify-content:center;border-radius:8px;padding:0 8px;background:color-mix(in srgb,var(--field) 55%,transparent)}
+.dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.dur small{font:600 10px/1.1 Barlow,sans-serif;color:var(--soft)}
+.dur.over b,.dur.over small{color:var(--omr)}
 label{display:block;font:600 11px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:3px}
 select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid color-mix(in srgb,var(--omr) 45%,transparent);border-radius:8px;padding:6px 8px;height:36px}
 select:focus,input:focus{outline:2px solid var(--omr);outline-offset:1px}
@@ -53,7 +61,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media(min-width:700px){.app{border-left:1px solid var(--field);border-right:1px solid var(--field)}}
-@media(max-height:640px){header{padding-block:6px}h1{font-size:19px}select,input{height:32px}.btn{height:40px}}
+@media(max-height:640px){header{padding-block:6px}h1{font-size:19px}select,input{height:32px}.dur{height:32px}.btn{height:40px}}
 @media(prefers-reduced-motion:reduce){.q button span{transition:none}}
 </style>
 </head>
@@ -65,6 +73,11 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
     <div class="row">
       <div><label for="sim">Simulado</label><select id="sim"></select></div>
       <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
+    </div>
+    <div class="row tempo">
+      <div><div class="lbl"><label for="ini">Início</label><button class="agora" type="button" data-t="ini">agora</button></div><input id="ini" type="time"></div>
+      <div><div class="lbl"><label for="fim">Término</label><button class="agora" type="button" data-t="fim">agora</button></div><input id="fim" type="time"></div>
+      <div><div class="lbl"><label>Tempo</label></div><div class="dur" id="dur"><b>–</b><small>de 4h00</small></div></div>
     </div>
   </header>
   <main class="sheet" id="sheet" aria-label="Questões"></main>
@@ -85,7 +98,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSO
 const today = (() => {const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)})();
 const qsNum = +new URLSearchParams(location.search).get("s");
 let cur = SIMS.find(s=>s[0]===qsNum) || SIMS.find(s=>s[1]===today) || SIMS.find(s=>s[0]===store.get("sim",1)) || SIMS[0];
-let ans = [];
+let ans = [], tempo = {ini:"", fim:""};
 
 $("sim").innerHTML = SIMS.map(s=>`<option value="${s[0]}">${pad(s[0])} · ${s[2]} ${s[1]}${s[3]?" · IFPI "+s[3].slice(0,4):""}</option>`).join("");
 $("nome").value = store.get("nome","");
@@ -97,6 +110,7 @@ $("sheet").innerHTML = `<div class="marks" aria-hidden="true"><i style="visibili
 
 function load(){
   ans = store.get("ans-"+cur[0], Array(60).fill(""));
+  tempo = store.get("tempo-"+cur[0], {ini:"", fim:""}); pintaTempo();
   $("sim").value = cur[0]; store.set("sim", cur[0]); paint();
 }
 function paint(){
@@ -109,15 +123,30 @@ $("sheet").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   const n = +b.closest(".q").dataset.n;
   ans[n-1] = ans[n-1]===b.dataset.l ? "" : b.dataset.l;
+  if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm()); toast(`Início marcado: ${tempo.ini}`) }
   store.set("ans-"+cur[0], ans); paint(); disarm();
 });
+const hhmm = () => {const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const min = t => t ? +t.slice(0,2)*60 + +t.slice(3,5) : null;
+function duracao(){ const a=min(tempo.ini), b=min(tempo.fim); if(a==null||b==null) return null; return (b-a+1440)%1440 }
+const fmtDur = m => `${Math.floor(m/60)}h${pad(m%60)}`;
+function pintaTempo(){
+  $("ini").value = tempo.ini; $("fim").value = tempo.fim;
+  const d = duracao(), el = $("dur");
+  el.querySelector("b").textContent = d==null ? (tempo.ini ? "correndo" : "–") : fmtDur(d);
+  el.querySelector("small").textContent = d!=null && d>240 ? `passou ${fmtDur(d-240)}` : "de 4h00";
+  el.classList.toggle("over", d!=null && d>240);
+}
+function setTempo(k, v){ tempo[k]=v; store.set("tempo-"+cur[0], tempo); pintaTempo() }
+["ini","fim"].forEach(k=>$(k).addEventListener("change", e=>setTempo(k, e.target.value)));
+document.querySelectorAll(".agora").forEach(b=>b.addEventListener("click", ()=>setTempo(b.dataset.t, hhmm())));
 $("sim").addEventListener("change", e=>{cur = SIMS.find(s=>s[0]===+e.target.value); load()});
 
 let armed = null;
 function disarm(){clearTimeout(armed);armed=null;$("clear").classList.remove("armed");$("clear").textContent="limpar"}
 $("clear").addEventListener("click", ()=>{
   if(!armed){$("clear").classList.add("armed");$("clear").textContent="toque de novo p/ apagar";armed=setTimeout(disarm,3000);return}
-  ans = Array(60).fill(""); store.set("ans-"+cur[0], ans); paint(); disarm(); toast("Respostas apagadas");
+  ans = Array(60).fill(""); store.set("ans-"+cur[0], ans); setTempo("ini",""); setTempo("fim",""); paint(); disarm(); toast("Respostas apagadas");
 });
 
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2600)}
@@ -125,7 +154,10 @@ const nome = () => $("nome").value.trim() || "sem nome";
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const agora = () => {const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const base = () => `simulado-${pad(cur[0])}-${cur[1].replace("/","-")}-${slug(nome())||"aluno"}`;
-const codigo = () => `S${pad(cur[0])}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}`;
+const tcod = () => `${(tempo.ini||"--:--").replace(":","")}-${(tempo.fim||"--:--").replace(":","")}`;
+const codigo = () => `S${pad(cur[0])}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}|${tcod()}`;
+const tempoTxt = () => {const d=duracao();return `${tempo.ini||"--:--"} às ${tempo.fim||"--:--"}${d!=null?` (${fmtDur(d)})`:""}`};
+function fecha(){ if(tempo.ini && !tempo.fim){ setTempo("fim", hhmm()); toast(`Término marcado: ${tempo.fim}`) } }
 
 function texto(){
   const linhas = [
@@ -133,6 +165,9 @@ function texto(){
     `Simulado: ${pad(cur[0])}`,
     `Data do simulado: ${cur[1]}/2026`,
     `Aluno(a): ${nome()}`,
+    `Inicio: ${tempo.ini||"-"}`,
+    `Termino: ${tempo.fim||"-"}`,
+    `Duracao: ${duracao()!=null?fmtDur(duracao()):"-"}`,
     `Gerado em: ${agora()}`,
     `Marcadas: ${ans.filter(Boolean).length} de 60`,
     "", "LINGUA PORTUGUESA"];
@@ -153,11 +188,11 @@ async function entregar(blob, nomeArq, rotulo){
 }
 function aviso(){const f=60-ans.filter(Boolean).length; if(f) toast(`Atenção: ${f} em branco`)}
 
-$("txt").addEventListener("click", ()=>{ aviso(); entregar(new Blob([texto()],{type:"text/plain"}), base()+".txt", "Arquivo") });
+$("txt").addEventListener("click", ()=>{ fecha(); aviso(); entregar(new Blob([texto()],{type:"text/plain"}), base()+".txt", "Arquivo") });
 
 $("img").addEventListener("click", ()=>{
-  aviso();
-  const W=1080, H=1500, c=document.createElement("canvas"); c.width=W; c.height=H;
+  fecha(); aviso();
+  const W=1080, H=1560, c=document.createElement("canvas"); c.width=W; c.height=H;
   const g=c.getContext("2d"), OMR="#e0442a", INK="#15130f", FIELD="#fde9e4", F='"Barlow Condensed", Barlow, sans-serif';
   g.fillStyle="#fff"; g.fillRect(0,0,W,H);
   g.fillStyle=OMR; g.fillRect(0,0,W,14);
@@ -165,7 +200,7 @@ $("img").addEventListener("click", ()=>{
   g.fillStyle=INK; g.font=`700 38px ${F}`;
   g.fillText(`Simulado ${pad(cur[0])} · ${cur[2]} ${cur[1]}/2026${cur[3]?" · prova "+cur[3]:""}`,56,148);
   g.font=`600 32px Barlow, sans-serif`;
-  g.fillText(`${nome()}  ·  ${ans.filter(Boolean).length}/60 marcadas  ·  ${agora()}`,56,196);
+  g.fillText(`${nome()}  ·  ${ans.filter(Boolean).length}/60 marcadas  ·  ${tempoTxt()}`,56,196);
   const top=250, rh=36, cols=[[1,"PORTUGUÊS",56],[31,"MATEMÁTICA",566]];
   for(const [ini,tit,x] of cols){
     g.fillStyle=OMR; g.beginPath(); g.roundRect(x,top-40,458,34,8); g.fill();
@@ -188,6 +223,7 @@ $("img").addEventListener("click", ()=>{
   g.font=`700 27px ui-monospace, Menlo, monospace`;
   g.fillText(`S${pad(cur[0])}  PT ${ans.slice(0,30).map(a=>a||"-").join("")}`,56,yb+42);
   g.fillText(`     MT ${ans.slice(30).map(a=>a||"-").join("")}`,56,yb+80);
+  g.fillText(`     T  ${tcod()}`,56,yb+118);
   c.toBlob(b=>entregar(b, base()+".png", "Imagem"), "image/png");
 });
 
