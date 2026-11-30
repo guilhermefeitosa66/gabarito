@@ -26,7 +26,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0f1a1f);--paper:light-dark(#ffffff,#15232a);--ink:light-dark(#142128,#e6f0f3);
   --pri:light-dark(#1d5c74,#7cc8de);--pri-ink:light-dark(#ffffff,#0f1a1f);--field:light-dark(#e8f2f5,#1c313a);
-  --line:light-dark(#b9d3dc,#2e4a55);--soft:light-dark(#4a5f69,#a3bcc5);--zebra:light-dark(#f3f8fa,#132229);--warn:light-dark(#c2410c,#fb923c)}
+  --line:light-dark(#b9d3dc,#2e4a55);--soft:light-dark(#4a5f69,#a3bcc5);--zebra:light-dark(#f3f8fa,#132229);--faixa:light-dark(#dcebf1,#1e3742);--warn:light-dark(#c2410c,#fb923c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -70,7 +70,8 @@ h1{white-space:nowrap}
 .panel[hidden]{display:none}
 .col{display:grid;grid-template-rows:repeat(15,minmax(0,1fr));min-height:0}
 .q{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));align-items:center;min-height:0;border-radius:8px}
-.q:nth-child(even){background:var(--zebra)}
+.q:nth-child(even){background:var(--faixa)}
+.q:has(button:active){box-shadow:inset 0 0 0 2px var(--line)}
 .q b{font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--soft);text-align:right;padding-right:5px;font-variant-numeric:tabular-nums}
 .q.ok b{color:var(--pri)}
 .q button{appearance:none;border:0;background:none;padding:0;height:100%;display:grid;place-items:center;cursor:pointer;min-height:0}
