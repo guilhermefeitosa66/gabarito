@@ -36,10 +36,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-s
 header{padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;display:grid;grid-template-columns:1fr auto;gap:7px 10px;align-items:center}
 h1{margin:0;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;color:var(--pri)}
 h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
-.row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+/* as duas linhas usam a mesma grade: simulado = início + término; nome = restante */
+.row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.row .sim{grid-column:span 2}
 #sim{font:600 17px/1.2 "Barlow Condensed",Barlow,sans-serif;padding-inline:8px 2px;letter-spacing:-.01em}
-.row:not(.tempo){grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
-.row.tempo{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
 label{display:block;font:600 12px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:4px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lbl label{margin:0}
 .agora{font:700 12px/1 Barlow,sans-serif;color:var(--pri);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -99,7 +99,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
     <h1>Cartão-resposta <small>IFPI 2027.1</small></h1>
     <div class="acoes"><button class="instalar" id="instalar" type="button" hidden>⬇ Instalar</button><button class="clear" id="clear" type="button">limpar</button></div>
     <div class="row">
-      <div><label for="sim">Simulado</label><select id="sim"></select></div>
+      <div class="sim"><label for="sim">Simulado</label><select id="sim"></select></div>
       <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
     </div>
     <div class="row tempo">
