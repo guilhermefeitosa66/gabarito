@@ -42,9 +42,9 @@ h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
 #sim{font:600 17px/1.2 "Barlow Condensed",Barlow,sans-serif;padding-inline:8px 2px;letter-spacing:-.01em}
 label{display:block;font:600 12px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:4px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lbl label{margin:0}
-.agora{font:700 12px/1 Barlow,sans-serif;color:var(--pri);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;height:38px}
 input[type=time]{font-variant-numeric:tabular-nums;padding-block:4px}
+input[readonly]{pointer-events:none;border-style:dashed}
 select:focus,input:focus{outline:2px solid var(--pri);outline-offset:1px}
 input::placeholder{color:var(--soft);opacity:.8}
 .dur{height:38px;display:flex;flex-direction:column;justify-content:center;border-radius:9px;padding:0 9px;background:var(--zebra);border:1.5px dashed var(--line)}
@@ -103,8 +103,8 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
       <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
     </div>
     <div class="row tempo">
-      <div><div class="lbl"><label for="ini">Início</label><button class="agora" type="button" data-t="ini">agora</button></div><input id="ini" type="time"></div>
-      <div><div class="lbl"><label for="fim">Término</label><button class="agora" type="button" data-t="fim">agora</button></div><input id="fim" type="time"></div>
+      <div><div class="lbl"><label for="ini">Início</label></div><input id="ini" type="time" readonly tabindex="-1" title="Marcado sozinho ao responder a primeira questão"></div>
+      <div><div class="lbl"><label for="fim">Término</label></div><input id="fim" type="time" readonly tabindex="-1" title="Marcado sozinho ao marcar as 60 questões"></div>
       <div><div class="lbl"><label>Restante</label></div><div class="dur" id="dur" aria-live="off"><b>4:00:00</b><small>de 4h00</small></div></div>
     </div>
   </header>
@@ -162,7 +162,7 @@ function paint(){
   $("faltam").textContent = c===60 ? "completo" : `faltam ${60-c}`;
 }
 $("sheet").addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
+  const b = e.target.closest(".q button[data-l]"); if(!b) return;
   const n = +b.closest(".q").dataset.n;
   ans[n-1] = ans[n-1]===b.dataset.l ? "" : b.dataset.l;
   if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm(), Date.now()); toast(`Início marcado: ${tempo.ini}`) }
@@ -202,8 +202,6 @@ function setTempo(k, v, ms=null, auto=false){
   tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto);
   store.set("tempo-"+cur[0], tempo); pintaTempo();
 }
-["ini","fim"].forEach(k=>$(k).addEventListener("change", e=>setTempo(k, e.target.value)));
-document.querySelectorAll(".agora").forEach(b=>b.addEventListener("click", ()=>setTempo(b.dataset.t, hhmm(), Date.now())));
 $("sim").addEventListener("change", e=>{cur = SIMS.find(s=>s[0]===+e.target.value); load()});
 
 let armed = null;
