@@ -26,7 +26,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0f1a1f);--paper:light-dark(#ffffff,#15232a);--ink:light-dark(#142128,#e6f0f3);
   --pri:light-dark(#1d5c74,#7cc8de);--pri-ink:light-dark(#ffffff,#0f1a1f);--field:light-dark(#e8f2f5,#1c313a);
-  --line:light-dark(#b9d3dc,#2e4a55);--soft:light-dark(#4a5f69,#a3bcc5);--zebra:light-dark(#f3f8fa,#132229);--faixa:light-dark(#d2e5ed,#28495a);--warn:light-dark(#c2410c,#fb923c)}
+  --line:light-dark(#b9d3dc,#2e4a55);--soft:light-dark(#4a5f69,#a3bcc5);--zebra:light-dark(#f3f8fa,#132229);--faixa:light-dark(#d2e5ed,#28495a);--warn:light-dark(#c2410c,#fb923c);--red:light-dark(#c81e1e,#ff6b6b);--red-bg:light-dark(#fde8e8,#3a1618)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,9 @@ h1 small{font-weight:600;color:var(--soft);font-size:15px;margin-left:6px}
 /* as duas linhas usam a mesma grade: simulado = início + término; nome = restante */
 .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
 .row .sim{grid-column:span 2}
-#sim{font:600 17px/1.2 "Barlow Condensed",Barlow,sans-serif;padding-inline:8px 2px;letter-spacing:-.01em}
+#data{font:600 17px/1.2 "Barlow Condensed",Barlow,sans-serif;padding-inline:8px 4px;letter-spacing:-.01em;text-align:left;-webkit-appearance:none;appearance:none;display:flex;align-items:center}
+#data::-webkit-date-and-time-value{text-align:left}
+.lbl small{font:600 12px/1 Barlow,sans-serif;color:var(--soft)}
 label{display:block;font:600 12px/1 Barlow,sans-serif;color:var(--soft);margin-bottom:4px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lbl label{margin:0}
 select,input{width:100%;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;height:38px}
@@ -51,7 +53,14 @@ input::placeholder{color:var(--soft);opacity:.8}
 .dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .dur small{font:600 11px/1.1 Barlow,sans-serif;color:var(--soft)}
 .dur.pausa{border-style:solid;border-color:var(--pri)}.dur.pausa small{color:var(--pri)}
-.dur.over{border-color:var(--warn)}.dur.over b,.dur.over small{color:var(--warn)}
+.dur.over{border-style:solid;border-color:var(--red);background:var(--red-bg)}.dur.over b,.dur.over small{color:var(--red)}
+/* largada: o cabeçalho pisca na cor da prova e o relógio pulsa; estouro das 4h: pisca em vermelho */
+@keyframes largada{0%,100%{background:var(--paper)}20%,60%{background:var(--faixa)}40%,80%{background:var(--paper)}}
+@keyframes pulso{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}}
+@keyframes estouro{0%,100%{background:var(--paper)}15%,45%,75%{background:var(--red-bg)}30%,60%,90%{background:var(--paper)}}
+header.largada{animation:largada 1.4s ease-in-out}header.largada .dur{animation:pulso .7s ease-out 2;border-color:var(--pri);border-style:solid}
+header.estouro{animation:estouro 2.4s ease-in-out}header.estouro .dur{animation:pulso .6s ease-out 3}
+@media(prefers-reduced-motion:reduce){header.largada,header.estouro,header.largada .dur,header.estouro .dur{animation:none}}
 .acoes{display:flex;align-items:center;gap:10px}
 h1{white-space:nowrap}
 @media(max-width:420px){header:has(.instalar:not([hidden])) h1 small{display:none}}
@@ -91,7 +100,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
 .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media(min-width:700px){body{background:var(--zebra)}.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-@media(max-height:700px){header{padding-block:6px;gap:5px 10px}h1{font-size:19px}.row:not(.tempo) label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lbl{margin-bottom:2px}select,input,.dur{height:34px}.tabs{margin-bottom:5px;padding:3px}.tabs button{height:34px}.btn{height:40px}footer{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}}
+@media(max-height:700px){header{padding-block:6px;gap:5px 10px}h1{font-size:19px}.row:not(.tempo) label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.row:not(.tempo) .lbl small{display:none}.lbl{margin-bottom:2px}select,input,.dur{height:34px}.tabs{margin-bottom:5px;padding:3px}.tabs button{height:34px}.btn{height:40px}footer{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.q button span{transition:none}}
 </style>
 </head>
@@ -102,7 +111,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
     <h1>Cartão-resposta <small>IFPI 2027.1</small></h1>
     <div class="acoes"><button class="instalar" id="instalar" type="button" hidden>⬇ Instalar</button><button class="clear" id="clear" type="button">resetar</button></div>
     <div class="row">
-      <div class="sim"><label for="sim">Simulado</label><select id="sim"></select></div>
+      <div class="sim"><div class="lbl"><label for="data">Data do simulado</label><small id="dow"></small></div><input id="data" type="date" required></div>
       <div><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Nome" maxlength="40"></div>
     </div>
     <div class="row tempo">
@@ -122,17 +131,30 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
 <div class="dica" id="dica" role="dialog" aria-label="Instalar no iPhone" hidden><div>Para instalar no iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.</div><button type="button" id="dica-x" aria-label="Fechar">×</button></div>
 <script>
 {
-const SIMS = [[1,"28/11","sáb","2020.1"],[2,"29/11","dom",null],[3,"30/11","seg","2022.1"],[4,"01/12","ter",null],[5,"02/12","qua","2023.1"],[6,"03/12","qui",null],[7,"04/12","sex","2024.1"],[8,"05/12","sáb",null],[9,"06/12","dom","2025.1"],[10,"07/12","seg",null],[11,"08/12","ter","2026.1"],[12,"09/12","qua",null],[13,"10/12","qui",null],[14,"11/12","sex",null],[15,"12/12","sáb",null]];
+// Cada simulado é identificado pela data (um gabarito por dia). Vem com a data de hoje e dá para trocar,
+// por exemplo quando a prova do dia ficou para o dia seguinte.
+const DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dataBR = k => k.split("-").reverse().join("/");
+const dow = k => DIAS[new Date(k+"T12:00").getDay()];
+const valida = k => /^\d{4}-\d{2}-\d{2}$/.test(k||"") && !isNaN(new Date(k+"T12:00"));
+// Versões antigas guardavam por número de simulado (1 a 15, de 28/11 a 12/12/2026): passa para a data.
+const MIGRA = Array.from({length:15},(_,i)=>{const d=new Date(2026,10,28+i);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`});
+try{ if(!localStorage.getItem("migrado-data")){
+  MIGRA.forEach((d,i)=>["ans-","tempo-"].forEach(p=>{const v=localStorage.getItem(p+(i+1)); if(v!=null && localStorage.getItem(p+d)==null) localStorage.setItem(p+d,v)}));
+  const s=localStorage.getItem("sim"); if(s && MIGRA[+s-1]) localStorage.setItem("data", JSON.stringify(MIGRA[+s-1]));
+  localStorage.setItem("migrado-data","1") } }catch(e){}
 const L = "ABCDE", pad = n => String(n).padStart(2,"0");
 const $ = id => document.getElementById(id);
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-const today = (() => {const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)})();
-const qsNum = +new URLSearchParams(location.search).get("s");
-let cur = SIMS.find(s=>s[0]===qsNum) || SIMS.find(s=>s[1]===today) || SIMS.find(s=>s[0]===store.get("sim",1)) || SIMS[0];
+const hoje = iso(new Date());
+const qs = new URLSearchParams(location.search), qsData = qs.get("d") || MIGRA[+qs.get("s")-1];
+// Abre na data de hoje, a não ser que a prova da última data usada ainda esteja em andamento.
+const ultima = store.get("data", ""), tUlt = valida(ultima) ? store.get("tempo-"+ultima, {}) : {};
+let cur = valida(qsData) ? qsData : (tUlt.ini && !tUlt.fim) ? ultima : hoje;
 let ans = [], tempo = {ini:"", fim:""};
 
-$("sim").innerHTML = SIMS.map(s=>`<option value="${s[0]}">${pad(s[0])} · ${s[2]} ${s[1]}${s[3]?" · IFPI "+s[3].slice(0,4):""}</option>`).join("");
 $("nome").value = store.get("nome","");
 $("nome").addEventListener("input", e=>store.set("nome", e.target.value.trim()));
 
@@ -153,9 +175,9 @@ function mostra(k){ aba=k; store.set("aba",k); ["pt","mt"].forEach(x=>{ $("t-"+x
 mostra(aba);
 
 function load(){
-  ans = store.get("ans-"+cur[0], Array(60).fill(""));
-  tempo = store.get("tempo-"+cur[0], {ini:"", fim:""}); pintaTempo();
-  $("sim").value = cur[0]; store.set("sim", cur[0]); paint();
+  ans = store.get("ans-"+cur, Array(60).fill(""));
+  tempo = store.get("tempo-"+cur, {ini:"", fim:""}); pintaTempo();
+  $("data").value = cur; $("dow").textContent = dow(cur); store.set("data", cur); paint();
 }
 function paint(){
   document.querySelectorAll(".q").forEach(q=>{const a=ans[q.dataset.n-1];q.classList.toggle("ok",!!a);q.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===a))});
@@ -168,8 +190,8 @@ $("sheet").addEventListener("click", e=>{
   const b = e.target.closest(".q button[data-l]"); if(!b) return;
   const n = +b.closest(".q").dataset.n;
   ans[n-1] = ans[n-1]===b.dataset.l ? "" : b.dataset.l;
-  if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm(), Date.now()); toast(`Início marcado: ${tempo.ini}`) }
-  store.set("ans-"+cur[0], ans); paint(); disarm();
+  if(!tempo.ini && ans[n-1]) { setTempo("ini", hhmm(), Date.now()); toast(`Valendo! Início às ${tempo.ini}`); som.largada(); efeito("largada") }
+  store.set("ans-"+cur, ans); paint(); disarm();
   const c = ans.filter(Boolean).length;
   if(c===60 && tempo.ini && !tempo.fim){ setTempo("fim", hhmm(), Date.now(), true); toast(`Todas marcadas: tempo pausado às ${tempo.fim}`) }
   else if(c<60 && tempo.auto){ setTempo("fim", ""); toast("Tempo voltou a correr") }
@@ -195,40 +217,62 @@ function pintaRelogio(){
   if(a==null){ b.textContent=fmtSeg(PROVA); sm.textContent="de 4h00"; el.classList.remove("over","pausa"); return }
   const fim = tempo.fim ? instante("fim", tempo.t1, a+864e5-1) : null;
   const usado = Math.max(0, Math.floor(((fim ?? Date.now()) - a)/1000)), resta = PROVA-usado;
-  b.textContent = resta>=0 ? fmtSeg(resta) : "+"+fmtSeg(-resta);
+  b.textContent = resta>=0 ? fmtSeg(resta) : "−"+fmtSeg(-resta);
+  if(resta<0 && fim==null && !tempo.sino){ tempo.sino=true; store.set("tempo-"+cur, tempo); som.sino(); efeito("estouro"); toast("Acabou o tempo: 4h00 de prova") }
   sm.textContent = resta<0 ? "excedido" : fim!=null ? "pausado" : "restantes";
   el.classList.toggle("over", resta<0); el.classList.toggle("pausa", fim!=null && resta>=0);
 }
 setInterval(()=>{ if(tempo.ini && !tempo.fim) pintaRelogio() }, 1000);
 function pintaTempo(){ $("ini").value = tempo.ini; $("fim").value = tempo.fim; pintaRelogio() }
 function setTempo(k, v, ms=null, auto=false){
-  tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto);
-  store.set("tempo-"+cur[0], tempo); pintaTempo();
+  tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto); if(k==="ini" && !v) tempo.sino=false;
+  store.set("tempo-"+cur, tempo); pintaTempo();
 }
-$("sim").addEventListener("change", e=>{cur = SIMS.find(s=>s[0]===+e.target.value); load()});
+$("data").addEventListener("change", e=>{ if(valida(e.target.value)){ cur=e.target.value; load() } else e.target.value=cur });
+
+// Sons sintetizados na hora (Web Audio). O navegador só libera o áudio depois de um toque: o que tocar
+// antes disso (o sino ao reabrir o app com o tempo estourado) fica guardado e toca no próximo toque.
+const som = (()=>{
+  let ctx=null, pend=null;
+  const pronto = ()=>{ try{ ctx ??= new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume() }catch(e){} return ctx && ctx.state==="running" };
+  const tom = (f, t0, dur, vol=.25, tipo="sine")=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=tipo; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0+dur+.05) };
+  // largada: três notas subindo (dó, mi, sol) e um sol agudo
+  const largada = ()=>{ const t=ctx.currentTime+.02; [523.25,659.25,783.99].forEach((f,i)=>tom(f,t+i*.11,.25,.22,"triangle")); tom(1046.5,t+.33,.6,.2,"triangle") };
+  // campainha de escola: sino metálico (parciais inarmônicas) batido pelo martelo ~22 vezes por segundo por 3,5 s
+  const sino = ()=>{ const t=ctx.currentTime+.02, D=3.5, bus=ctx.createGain(); bus.gain.value=.0001; bus.connect(ctx.destination);
+    bus.gain.setValueAtTime(.0001,t); bus.gain.exponentialRampToValueAtTime(.3,t+.03); bus.gain.setValueAtTime(.3,t+D-.4); bus.gain.exponentialRampToValueAtTime(.0001,t+D);
+    const am=ctx.createGain(); am.gain.value=.55; am.connect(bus);
+    const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.type="square"; lfo.frequency.value=22; lg.gain.value=.45; lfo.connect(lg).connect(am.gain); lfo.start(t); lfo.stop(t+D+.1);
+    [[1300,1],[2810,.55],[4120,.35],[5370,.2]].forEach(([f,v])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=f; g.gain.value=v*.5; o.connect(g).connect(am); o.start(t); o.stop(t+D+.1) }) };
+  const toca = fn => { if(pronto()) fn(); else pend=fn };
+  addEventListener("pointerdown", ()=>{ if(pronto() && pend){ const f=pend; pend=null; setTimeout(f,60) } }, true);
+  return { largada:()=>toca(largada), sino:()=>toca(sino) };
+})();
+function efeito(k){ const h=document.querySelector("header"); h.classList.remove("largada","estouro"); void h.offsetWidth; h.classList.add(k); setTimeout(()=>h.classList.remove(k), 2600) }
 
 let armed = null;
 function disarm(){clearTimeout(armed);armed=null;$("clear").classList.remove("armed");$("clear").textContent="resetar"}
 $("clear").addEventListener("click", ()=>{
   if(!armed){$("clear").classList.add("armed");$("clear").textContent="toque de novo p/ resetar";armed=setTimeout(disarm,3000);return}
-  ans = Array(60).fill(""); store.set("ans-"+cur[0], ans); setTempo("ini",""); setTempo("fim",""); paint(); disarm(); toast("Simulado resetado");
+  ans = Array(60).fill(""); store.set("ans-"+cur, ans); setTempo("ini",""); setTempo("fim",""); paint(); disarm(); toast("Simulado resetado");
 });
 
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2600)}
 const nome = () => $("nome").value.trim() || "sem nome";
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const agora = () => {const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const base = () => `simulado-${pad(cur[0])}-${cur[1].replace("/","-")}-${slug(nome())||"aluno"}`;
+const base = () => `simulado-${cur}-${slug(nome())||"aluno"}`;
 const tcod = () => `${(tempo.ini||"--:--").replace(":","")}-${(tempo.fim||"--:--").replace(":","")}`;
-const codigo = () => `S${pad(cur[0])}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}|${tcod()}`;
+const codigo = () => `D${cur.replace(/-/g,"")}|${ans.slice(0,30).map(a=>a||"-").join("")}|${ans.slice(30).map(a=>a||"-").join("")}|${tcod()}`;
 const tempoTxt = () => {const d=duracao();return `${tempo.ini||"--:--"} às ${tempo.fim||"--:--"}${d!=null?` (${fmtDur(d)})`:""}`};
 function fecha(){ if(tempo.ini && !tempo.fim){ setTempo("fim", hhmm(), Date.now()); toast(`Término marcado: ${tempo.fim}`) } }
 
 function texto(){
   const linhas = [
     "CARTAO-RESPOSTA - SIMULADOS IFPI 2027.1",
-    `Simulado: ${pad(cur[0])}`,
-    `Data do simulado: ${cur[1]}/2026`,
+    `Data do simulado: ${dataBR(cur)} (${dow(cur)})`,
     `Aluno(a): ${nome()}`,
     `Inicio: ${tempo.ini||"-"}`,
     `Termino: ${tempo.fim||"-"}`,
@@ -263,7 +307,7 @@ $("img").addEventListener("click", ()=>{
   g.fillStyle=OMR; g.fillRect(0,0,W,14);
   g.font=`800 56px ${F}`; g.fillText("Cartão-resposta · IFPI 2027.1",56,92);
   g.fillStyle=INK; g.font=`700 38px ${F}`;
-  g.fillText(`Simulado ${pad(cur[0])} · ${cur[2]} ${cur[1]}/2026${cur[3]?" · prova "+cur[3]:""}`,56,148);
+  g.fillText(`Simulado de ${dow(cur)} ${dataBR(cur)}`,56,148);
   g.font=`600 32px Barlow, sans-serif`;
   g.fillText(`${nome()}  ·  ${ans.filter(Boolean).length}/60 marcadas  ·  ${tempoTxt()}`,56,196);
   const top=250, rh=36, cols=[[1,"PORTUGUÊS",56],[31,"MATEMÁTICA",566]];
@@ -286,9 +330,9 @@ $("img").addEventListener("click", ()=>{
   const yb=top+12+30*rh+40;
   g.fillStyle=INK; g.font=`600 24px Barlow, sans-serif`; g.fillText("Código das respostas (para conferência):",56,yb);
   g.font=`700 27px ui-monospace, Menlo, monospace`;
-  g.fillText(`S${pad(cur[0])}  PT ${ans.slice(0,30).map(a=>a||"-").join("")}`,56,yb+42);
-  g.fillText(`     MT ${ans.slice(30).map(a=>a||"-").join("")}`,56,yb+80);
-  g.fillText(`     T  ${tcod()}`,56,yb+118);
+  g.fillText(`D${cur.replace(/-/g,"")}  PT ${ans.slice(0,30).map(a=>a||"-").join("")}`,56,yb+42);
+  g.fillText(`           MT ${ans.slice(30).map(a=>a||"-").join("")}`,56,yb+80);
+  g.fillText(`           T  ${tcod()}`,56,yb+118);
   c.toBlob(b=>entregar(b, base()+".png", "Imagem"), "image/png");
 });
 
@@ -300,7 +344,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 // Versão nova: o app instalado pode abrir a cópia em cache. Ao abrir (e ao voltar para o app), confere no
 // site se saiu versão mais nova e mostra a tarja no topo. VERSAO e versao.json são carimbados pelo
 // .githooks/pre-commit a cada commit que muda o app.
-const VERSAO = "20261207135845";
+const VERSAO = "20261207140208";
 async function checaVersao(){
   if(!navigator.onLine || location.protocol!=="https:") return;
   try{
