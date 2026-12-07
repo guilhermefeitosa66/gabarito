@@ -7,8 +7,9 @@ Página para marcar as respostas dos simulados do Exame Classificatório IFPI 20
   feita hoje). Cada data guarda as suas marcações. Se uma prova ficou em andamento, o app reabre nela.
 - **Início** e **Término** são automáticos e não dá para editar: o início é marcado no primeiro toque numa
   letra, e o término quando as 60 questões ficam marcadas (se você baixar antes disso, vale a hora do
-  download). O campo **Restante** faz a contagem regressiva das 4h da prova real. Ao marcar a primeira questão toca
-  um som de largada e o cabeçalho pisca; se passar das 4h, toca uma campainha de escola e o relógio fica
+  download). Antes de começar, o campo **Tempo de prova** deixa escolher a duração (4h como na prova real, ou 3h, 2h,
+  1h, 30, 20, 15, 10 ou 5 min para treinar). Na primeira marcação ele vira o **Restante**, a contagem regressiva. Ao marcar a primeira questão toca
+  um som de largada e o cabeçalho pisca; se passar do tempo, toca uma campainha de escola e o relógio fica
   vermelho e negativo.
 - Português e Matemática ficam em abas (toque na aba ou arraste para o lado), 15 questões por coluna.
 - Toque na letra para marcar; toque de novo para desmarcar. As marcações ficam salvas no aparelho.

@@ -49,6 +49,8 @@ input[type=time]{font-variant-numeric:tabular-nums;padding-block:4px}
 input[readonly]{pointer-events:none;border-style:dashed}
 select:focus,input:focus{outline:2px solid var(--pri);outline-offset:1px}
 input::placeholder{color:var(--soft);opacity:.8}
+.dur[hidden]{display:none}
+#prova{font:800 18px/1 "Barlow Condensed",Barlow,sans-serif;padding-inline:9px 2px;font-variant-numeric:tabular-nums}
 .dur{height:38px;display:flex;flex-direction:column;justify-content:center;border-radius:9px;padding:0 9px;background:var(--zebra);border:1.5px dashed var(--line)}
 .dur b{font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .dur small{font:600 11px/1.1 Barlow,sans-serif;color:var(--soft)}
@@ -117,7 +119,7 @@ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:cente
     <div class="row tempo">
       <div><div class="lbl"><label for="ini">Início</label></div><input id="ini" type="time" readonly tabindex="-1" title="Marcado sozinho ao responder a primeira questão"></div>
       <div><div class="lbl"><label for="fim">Término</label></div><input id="fim" type="time" readonly tabindex="-1" title="Marcado sozinho ao marcar as 60 questões"></div>
-      <div><div class="lbl"><label>Restante</label></div><div class="dur" id="dur" aria-live="off"><b>4:00:00</b><small>de 4h00</small></div></div>
+      <div><div class="lbl"><label for="prova" id="l-dur">Tempo de prova</label></div><select id="prova" title="Escolha o tempo antes de começar"></select><div class="dur" id="dur" aria-live="off" hidden><b>4:00:00</b><small>de 4h00</small></div></div>
     </div>
   </header>
   <main class="sheet" id="sheet" aria-label="Questões"></main>
@@ -202,7 +204,16 @@ function duracao(){ const a=min(tempo.ini), b=min(tempo.fim); if(a==null||b==nul
 const fmtDur = m => `${Math.floor(m/60)}h${pad(m%60)}`;
 // contagem regressiva das 4h: usa o instante exato (t0/t1, em ms) quando bate com o HH:MM do campo;
 // se a pessoa digitou a hora à mão, conta a partir do HH:MM
-const PROVA = 4*3600;
+// Tempo de prova: 4h como na prova real, ou menos para treinar (ou testar os sons). Escolhido antes de
+// começar; na primeira marcação fica guardado na prova (tempo.prova) e o campo vira a contagem regressiva.
+const OPCOES = [240,180,120,60,30,20,15,10,5];
+const fmtOp = m => m>=60 ? `${m/60}h00` : `${m} min`;
+$("prova").innerHTML = OPCOES.map(m=>`<option value="${m*60}">${fmtOp(m)}</option>`).join("");
+const escolha = () => store.get("prova-escolha", 4*3600);
+$("prova").value = escolha(); if(!$("prova").value) $("prova").value = 4*3600;
+$("prova").addEventListener("change", e=>{ store.set("prova-escolha", +e.target.value); pintaRelogio() });
+const PROVA_ = () => tempo.prova || +$("prova").value || 4*3600;
+const fmtProva = seg => seg>=3600 ? `${Math.floor(seg/3600)}h${pad(Math.floor(seg%3600/60))}` : `${Math.round(seg/60)} min`;
 const hm = ms => {const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 function instante(k, ms, ref){
   if(!tempo[k]) return null;
@@ -214,18 +225,20 @@ const fmtSeg = s => `${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s
 function pintaRelogio(){
   const el=$("dur"), b=el.querySelector("b"), sm=el.querySelector("small");
   const a = instante("ini", tempo.t0, Date.now());
-  if(a==null){ b.textContent=fmtSeg(PROVA); sm.textContent="de 4h00"; el.classList.remove("over","pausa"); return }
+  const PROVA = PROVA_();
+  $("prova").hidden = a!=null; el.hidden = a==null; $("l-dur").textContent = a==null ? "Tempo de prova" : "Restante";
+  if(a==null){ b.textContent=fmtSeg(PROVA); sm.textContent="de "+fmtProva(PROVA); el.classList.remove("over","pausa"); return }
   const fim = tempo.fim ? instante("fim", tempo.t1, a+864e5-1) : null;
   const usado = Math.max(0, Math.floor(((fim ?? Date.now()) - a)/1000)), resta = PROVA-usado;
   b.textContent = resta>=0 ? fmtSeg(resta) : "−"+fmtSeg(-resta);
-  if(resta<0 && fim==null && !tempo.sino){ tempo.sino=true; store.set("tempo-"+cur, tempo); som.sino(); efeito("estouro"); toast("Acabou o tempo: 4h00 de prova") }
-  sm.textContent = resta<0 ? "excedido" : fim!=null ? "pausado" : "restantes";
+  if(resta<0 && fim==null && !tempo.sino){ tempo.sino=true; store.set("tempo-"+cur, tempo); som.sino(); efeito("estouro"); toast(`Acabou o tempo: ${fmtProva(PROVA)} de prova`) }
+  sm.textContent = resta<0 ? "excedido" : fim!=null ? "pausado" : "de "+fmtProva(PROVA);
   el.classList.toggle("over", resta<0); el.classList.toggle("pausa", fim!=null && resta>=0);
 }
 setInterval(()=>{ if(tempo.ini && !tempo.fim) pintaRelogio() }, 1000);
 function pintaTempo(){ $("ini").value = tempo.ini; $("fim").value = tempo.fim; pintaRelogio() }
 function setTempo(k, v, ms=null, auto=false){
-  tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto); if(k==="ini" && !v) tempo.sino=false;
+  tempo[k]=v; tempo[k==="ini"?"t0":"t1"]=v?ms:null; if(k==="fim") tempo.auto = !!(v && auto); if(k==="ini"){ tempo.sino=false; tempo.prova = v ? +$("prova").value || 4*3600 : null }
   store.set("tempo-"+cur, tempo); pintaTempo();
 }
 $("data").addEventListener("change", e=>{ if(valida(e.target.value)){ cur=e.target.value; load() } else e.target.value=cur });
@@ -344,7 +357,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 // Versão nova: o app instalado pode abrir a cópia em cache. Ao abrir (e ao voltar para o app), confere no
 // site se saiu versão mais nova e mostra a tarja no topo. VERSAO e versao.json são carimbados pelo
 // .githooks/pre-commit a cada commit que muda o app.
-const VERSAO = "20261207140208";
+const VERSAO = "20261207141031";
 async function checaVersao(){
   if(!navigator.onLine || location.protocol!=="https:") return;
   try{

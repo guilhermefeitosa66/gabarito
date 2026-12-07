@@ -1,5 +1,5 @@
 // Service worker do cartão-resposta: funciona offline e se atualiza sozinho quando há internet.
-const CACHE = "gabarito-20261207140208"; // carimbado pelo .githooks/pre-commit
+const CACHE = "gabarito-20261207141031"; // carimbado pelo .githooks/pre-commit
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon-32.png"];
 
 self.addEventListener("install", e => {
