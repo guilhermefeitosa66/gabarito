@@ -1,0 +1,13 @@
+#!/bin/sh
+# Carimba a versão do app em todo commit que muda o que é publicado (página, service worker, manifesto,
+# ícones). A página compara a própria VERSAO com o versao.json do site e mostra a tarja "Saiu uma versão
+# nova". O nome do cache do service worker muda junto, o que faz o celular instalar o service worker novo.
+# Ativar num clone novo: git config core.hooksPath .githooks
+set -e
+if git diff --cached --name-only | grep -qE '^(index\.html|sw\.js|manifest\.webmanifest|[^/]*\.png)$'; then
+  v=$(date -u +%Y%m%d%H%M%S)
+  sed -i -E "s/const VERSAO = \"[0-9]+\"/const VERSAO = \"$v\"/" index.html
+  sed -i -E "s/const CACHE = \"gabarito-[0-9]+\"/const CACHE = \"gabarito-$v\"/" sw.js
+  printf '{"versao":"%s"}\n' "$v" > versao.json
+  git add index.html sw.js versao.json
+fi

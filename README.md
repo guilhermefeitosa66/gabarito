@@ -19,4 +19,11 @@ Página para marcar as respostas dos simulados do Exame Classificatório IFPI 20
 - **Android (Chrome):** toque em **⬇ Instalar** no topo da página (ou no menu ⋮ → Instalar app).
 - **iPhone (Safari):** Compartilhar → **Adicionar à Tela de Início**. A página mostra essa dica na primeira visita.
 
+## Versão nova
+
+Quando sai uma versão nova, o app mostra uma tarja no topo: **Saiu uma versão nova do cartão. Atualizar**.
+Ao abrir (e ao voltar para o app), ele compara a sua `VERSAO` com o `versao.json` publicado. As marcações
+não se perdem ao atualizar. Quem carimba a versão é o `.githooks/pre-commit`, em todo commit que muda o app;
+num clone novo, ative com `git config core.hooksPath .githooks`.
+
 O gabarito não fica aqui: a correção é feita à parte.
